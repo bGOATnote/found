@@ -19,7 +19,7 @@ async def page_for(br, locale, geo=True):
         r = route.request
         q = urllib.parse.parse_qs(urllib.parse.urlparse(r.url).query)
         pings.append({"title": q.get("title", [""])[0], "click": q.get("click", [""])[0], "body": r.post_data})
-        await route.fulfill(status=200, body="{}")
+        await route.fulfill(status=200, body="{}", headers={"Access-Control-Allow-Origin": "*"})
     await ctx.route("https://ntfy.sh/**", on_ntfy)
     await ctx.route("https://wa.me/**", lambda route: route.fulfill(status=200, body="wa"))
     p = await ctx.new_page()
@@ -60,6 +60,12 @@ async def main():
         m = [x for x in pings if "message from finder" in x["title"]]
         check(len(m) == 1 and "north end" in m[0]["body"] and "@finder" in m[0]["body"] and "maps.google.com" in m[0]["body"], "message form delivers text, reply contact and location")
         check("Sent" in (await p.text_content("#sent")), "finder sees confirmation")
+        # alert service refuses (quota) -> finder must be told to use WhatsApp/SMS, message kept
+        await ctx.unroute("https://ntfy.sh/**")
+        await ctx.route("https://ntfy.sh/**", lambda route: route.fulfill(status=429, body='{"error":"limit reached"}', headers={"Access-Control-Allow-Origin": "*"}))
+        await p.fill("#msg", "second try")
+        await p.click("#btnSend"); await p.wait_for_timeout(600)
+        check("WhatsApp" in (await p.text_content("#sent")) and (await p.input_value("#msg")) == "second try", "quota error shown honestly, message kept")
         # 4. SMS without location permission
         await ctx.close()
         ctx, p, pings, errs = await page_for(br, "es-AR", geo=False)
@@ -71,7 +77,7 @@ async def main():
         check(last and last.startswith("sms:+13363378532?body=") and "Estoy en" in urllib.parse.unquote(last), "Android SMS link uses ?body= and falls back to typed location")
         await ctx.close()
         ctx = await br.new_context(user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", locale="pt-BR")
-        await ctx.route("https://ntfy.sh/**", lambda r: r.fulfill(status=200, body="{}"))
+        await ctx.route("https://ntfy.sh/**", lambda r: r.fulfill(status=200, body="{}", headers={"Access-Control-Allow-Origin": "*"}))
         p = await ctx.new_page(); await p.goto(f"http://localhost:{PORT}/B2/"); await p.wait_for_timeout(300)
         check("pagamento" in (await p.text_content("#trust")), "trust line shown (PT)")
         await p.click("#btnSms"); await p.wait_for_timeout(16500)
