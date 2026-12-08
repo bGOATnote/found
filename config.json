@@ -1,0 +1,39 @@
+{
+  "owner": "Brandon",
+  "phone": "13363378532",
+  "phoneDisplay": "+1 336 337 8532",
+  "ntfyTopic": "bd-boards-2fe59d726f3cd177",
+  "reward": true,
+  "items": {
+    "B1": {
+      "name": "North Echo Pro 120",
+      "kind": "board",
+      "stolen": false
+    },
+    "B2": {
+      "name": "Duotone Soar SLS 3'7\"",
+      "kind": "board",
+      "stolen": false
+    },
+    "B3": {
+      "name": "North Atmos Hybrid 141",
+      "kind": "board",
+      "stolen": false
+    },
+    "B4": {
+      "name": "North Atmos #2",
+      "kind": "board",
+      "stolen": false
+    },
+    "B5": {
+      "name": "F-One Mitu Pro",
+      "kind": "board",
+      "stolen": false
+    },
+    "G1": {
+      "name": "",
+      "kind": "gear",
+      "stolen": false
+    }
+  }
+}
