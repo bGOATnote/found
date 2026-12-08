@@ -45,6 +45,7 @@ label.chk input{width:22px;height:22px;margin:0}
 .sent{color:var(--ok);font-weight:700}
 .contact a{color:var(--sea);font-weight:700}
 .small{font-size:14px;color:#4a5568;margin-top:18px}
+.trust{margin:0 0 12px;font-size:15px;font-weight:600;color:#1f4d2e}
 </style>
 </head>
 <body>
@@ -60,6 +61,7 @@ label.chk input{width:22px;height:22px;margin:0}
 <main>
   <div class="stolen" id="stolen" hidden></div>
   <span class="reward" id="reward"></span>
+  <p class="trust" id="trust"></p>
   <div class="safety"><b id="safeH"></b><span id="safeP"></span></div>
   <p class="lead" id="lead"></p>
   <button class="btn wa" id="btnWa" type="button"></button>
@@ -90,6 +92,7 @@ const T = {
     lead: "Thank you! Tap below to tell me. Your phone asks before sharing your location.",
     wa: "Send my location on WhatsApp", sms: "Send my location by text (SMS)", call: "Call me",
     reward: "Reward for its return",
+    trust: "No payment, no password, no app needed. This page only contacts Brandon.",
     stolen: "This item is reported stolen. If someone is selling it, please contact me.",
     safeH: "Found it drifting at sea or on the beach?",
     safeP: "Please message me right away so I can confirm the rider is safe. If you see someone in trouble in the water, call 193 (Brazil) or 911 (US) first.",
@@ -113,6 +116,7 @@ const T = {
     lead: "Obrigado! Toque abaixo para me avisar. Seu celular pede permissão antes de enviar a localização.",
     wa: "Enviar minha localização no WhatsApp", sms: "Enviar minha localização por SMS", call: "Me ligar",
     reward: "Recompensa pela devolução",
+    trust: "Não pede pagamento, senha nem aplicativo. Esta página só contata o Brandon.",
     stolen: "Este item foi roubado. Se alguém estiver vendendo, por favor me avise.",
     safeH: "Achou à deriva no mar ou na praia?",
     safeP: "Me avise logo, para eu confirmar que o kitesurfista está bem. Se vir alguém em perigo na água, ligue primeiro para 193 (Bombeiros).",
@@ -136,6 +140,7 @@ const T = {
     lead: "¡Gracias! Toca abajo para avisarme. Tu teléfono pide permiso antes de compartir tu ubicación.",
     wa: "Enviar mi ubicación por WhatsApp", sms: "Enviar mi ubicación por SMS", call: "Llamarme",
     reward: "Recompensa por su devolución",
+    trust: "Sin pagos, sin contraseña, sin app. Esta página solo contacta a Brandon.",
     stolen: "Este artículo fue robado. Si alguien lo está vendiendo, avísame por favor.",
     safeH: "¿Lo encontraste a la deriva en el mar o en la playa?",
     safeP: "Avísame enseguida para confirmar que el rider está bien. Si ves a alguien en peligro en el agua, llama primero al 193 (Brasil) o al 911 (EE. UU.).",
@@ -182,6 +187,7 @@ function render() {
   $("item").hidden = !NAME;
   $("reward").textContent = t.reward;
   $("reward").hidden = !CFG.reward;
+  $("trust").textContent = t.trust;
   $("stolen").textContent = t.stolen;
   $("stolen").hidden = !(IT && IT.stolen);
   $("safeH").textContent = t.safeH;
@@ -223,6 +229,7 @@ function getLocation() {
     );
   });
 }
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function mapLink(pos) { return pos ? `https://maps.google.com/?q=${pos.lat},${pos.lng}` : ""; }
 async function contact(channel) {
   const t = T[lang];
@@ -238,7 +245,7 @@ async function contact(channel) {
   const text = t.msgText(itemLabel(), loc);
   const url = channel === "WhatsApp"
     ? `https://wa.me/${CFG.phone}?text=${encodeURIComponent(text)}`
-    : `sms:+${CFG.phone}?&body=${encodeURIComponent(text)}`;
+    : `sms:+${CFG.phone}${IS_IOS ? "&" : "?"}body=${encodeURIComponent(text)}`;
   btns.forEach((b) => (b.disabled = false));
   window.__lastUrl = url;
   location.href = url;
